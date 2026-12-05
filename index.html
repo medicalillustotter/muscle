@@ -22,14 +22,14 @@
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 20px 14px 40px;
+      padding: 16px 10px 40px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
     .wrap {
       width: 100%;
-      max-width: 680px;
+      max-width: 860px;
     }
     header {
       margin-bottom: 14px;
@@ -66,7 +66,7 @@
       background: #ffffff;
       border: 2px solid var(--primary);
       border-radius: 14px;
-      padding: 24px 20px;
+      padding: 20px 14px;
       min-height: 220px;
       display: flex;
       flex-direction: column;
@@ -101,12 +101,22 @@
       color: var(--primary);
     }
     .card-img {
+      display: block;
+      width: 100%;
       max-width: 100%;
-      max-height: 220px;
+      height: auto;
+      max-height: 460px;
       object-fit: contain;
       margin-top: 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
+      cursor: zoom-in;
+      background: #fafafa;
+    }
+    @media (max-width: 600px) {
+      .card-img {
+        max-height: 360px;
+      }
     }
     .tap-guide {
       margin-top: 14px;
@@ -177,6 +187,28 @@
     button:active {
       transform: scale(0.99);
     }
+    .img-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      cursor: zoom-out;
+    }
+    .img-modal.open {
+      display: flex;
+    }
+    .img-modal img {
+      max-width: 100%;
+      max-height: 94vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 6px;
+    }
   </style>
 </head>
 <body>
@@ -204,14 +236,14 @@
       </div>
       <div class="muscle-name" id="catC">読み込み中...</div>
       <div class="question-type" id="question"></div>
-      <img id="questionImg" class="card-img" style="display:none;" alt="問題画像" />
-      <div class="tap-guide">カードをタップして解答を表示</div>
+      <img id="questionImg" class="card-img" style="display:none;" alt="問題画像" onclick="openImgModal(event, this.src)" />
+      <div class="tap-guide">カードをタップして解答を表示（画像はタップで拡大）</div>
 
       <div class="answer-area">
         <div class="answer-label">解答</div>
         <div class="answer-text" id="answer"></div>
         <div class="explanation-box" id="explanation" style="display:none;"></div>
-        <img id="explanationImg" class="card-img" style="display:none;" alt="解説画像" />
+        <img id="explanationImg" class="card-img" style="display:none;" alt="解説画像" onclick="openImgModal(event, this.src)" />
       </div>
     </div>
 
@@ -224,6 +256,10 @@
       <button class="secondary" style="flex:1;" onclick="shuffleCards()">シャッフル</button>
       <button class="secondary" style="flex:1;" onclick="resetOrder()">元の順に戻す</button>
     </div>
+  </div>
+
+  <div class="img-modal" id="imgModal" onclick="closeImgModal()">
+    <img id="modalImg" src="" alt="拡大画像" />
   </div>
 
   <script>
@@ -384,6 +420,18 @@
       }
 
       document.getElementById("card").classList.remove("show-back");
+    }
+
+    function openImgModal(event, src) {
+      event.stopPropagation();
+      if (!src) return;
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imgModal").classList.add("open");
+    }
+
+    function closeImgModal() {
+      document.getElementById("imgModal").classList.remove("open");
+      document.getElementById("modalImg").src = "";
     }
 
     function toggleBack() {
