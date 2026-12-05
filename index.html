@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>筋肉 起始・停止・作用・神経支配 フラッシュカード</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --primary-dark: #1b5e20;
+      --primary-light: #e8f5e9;
+      --bg: #f4f7f5;
+      --text: #1f2933;
+      --muted: #52606d;
+      --border: #cbd2d9;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 680px;
+    }
+    header {
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 1.2rem;
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .card {
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 24px 20px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      user-select: none;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tag {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .muscle-name {
+      font-size: 1.35rem;
+      font-weight: bold;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .question-type {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    .card-img {
+      max-width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .tap-guide {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .answer-area {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .card.show-back .answer-area {
+      display: block;
+    }
+    .card.show-back .tap-guide {
+      display: none;
+    }
+    .answer-label {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .answer-text {
+      font-size: 1.15rem;
+      font-weight: bold;
+      line-height: 1.6;
+      color: #0f172a;
+      white-space: pre-wrap;
+    }
+    .explanation-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--primary-light);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #1f2933;
+      white-space: pre-wrap;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .sub-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 10px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    button:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>筋肉 起始・停止・作用・神経支配</h1>
+      <div class="filters">
+        <select id="filterCatA" onchange="onFilterChange('A')">
+          <option value="">すべての部位</option>
+        </select>
+        <select id="filterCatB" onchange="onFilterChange('B')">
+          <option value="">すべての筋群</option>
+        </select>
+      </div>
+      <div class="status-bar">
+        <span id="status">データを読み込み中...</span>
+        <span id="totalCount"></span>
+      </div>
+    </header>
+
+    <div class="card" id="card" onclick="toggleBack()">
+      <div class="tags">
+        <span class="tag" id="tagCatA">-</span>
+        <span class="tag" id="tagCatB">-</span>
+      </div>
+      <div class="muscle-name" id="catC">読み込み中...</div>
+      <div class="question-type" id="question"></div>
+      <img id="questionImg" class="card-img" style="display:none;" alt="問題画像" />
+      <div class="tap-guide">カードをタップして解答を表示</div>
+
+      <div class="answer-area">
+        <div class="answer-label">解答</div>
+        <div class="answer-text" id="answer"></div>
+        <div class="explanation-box" id="explanation" style="display:none;"></div>
+        <img id="explanationImg" class="card-img" style="display:none;" alt="解説画像" />
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="secondary" onclick="prevCard()">← 前へ</button>
+      <button onclick="toggleBack()">解答を表示／隠す</button>
+      <button class="secondary" onclick="nextCard()">次へ →</button>
+    </div>
+    <div class="sub-controls">
+      <button class="secondary" style="flex:1;" onclick="shuffleCards()">シャッフル</button>
+      <button class="secondary" style="flex:1;" onclick="resetOrder()">元の順に戻す</button>
+    </div>
+  </div>
+
+  <script>
+    const SPREADSHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjN4WKif4ufxpydMJcz19TNbZFksHX7w2irHeRoz5G5zVMB9NEzUQxwb-4C76CsO0Y_f05vsYk-1QX/pub?gid=0&single=true&output=csv";
+
+    let allCards = [];
+    let filteredCards = [];
+    let index = 0;
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(cell.trim());
+          cell = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cell.trim());
+          if (row.some(v => v !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell !== "" || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(v => v !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    async function loadCards() {
+      try {
+        const res = await fetch(SPREADSHEET_CSV_URL);
+        if (!res.ok) throw new Error("HTTPエラー");
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+
+        allCards = rows.slice(1)
+          .filter(r => r[2] && r[3] && r[4])
+          .map((r, idx) => ({
+            id: idx,
+            cat_a: r[0] || "",
+            cat_b: r[1] || "",
+            cat_c: r[2] || "",
+            question: r[3] || "",
+            answer: r[4] || "",
+            explanation: r[5] || "",
+            question_image: r[6] || "",
+            explanation_image: r[7] || ""
+          }));
+
+        if (allCards.length === 0) {
+          document.getElementById("status").textContent = "データが見つかりません。";
+          return;
+        }
+
+        initFilters();
+        applyFilter();
+      } catch (err) {
+        document.getElementById("status").textContent = "読み込みエラー：スプレッドシートの公開設定とURLを確認してください。";
+      }
+    }
+
+    function initFilters() {
+      const catASelect = document.getElementById("filterCatA");
+      const uniqueA = [...new Set(allCards.map(c => c.cat_a).filter(Boolean))];
+      uniqueA.forEach(val => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = val;
+        catASelect.appendChild(opt);
+      });
+      updateCatBOptions("");
+    }
+
+    function updateCatBOptions(selectedA) {
+      const catBSelect = document.getElementById("filterCatB");
+      catBSelect.innerHTML = '<option value="">すべての筋群</option>';
+      const source = selectedA ? allCards.filter(c => c.cat_a === selectedA) : allCards;
+      const uniqueB = [...new Set(source.map(c => c.cat_b).filter(Boolean))];
+      uniqueB.forEach(val => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = val;
+        catBSelect.appendChild(opt);
+      });
+    }
+
+    function onFilterChange(level) {
+      const valA = document.getElementById("filterCatA").value;
+      if (level === "A") {
+        updateCatBOptions(valA);
+      }
+      applyFilter();
+    }
+
+    function applyFilter() {
+      const valA = document.getElementById("filterCatA").value;
+      const valB = document.getElementById("filterCatB").value;
+      filteredCards = allCards.filter(c => {
+        if (valA && c.cat_a !== valA) return false;
+        if (valB && c.cat_b !== valB) return false;
+        return true;
+      });
+      index = 0;
+      render();
+    }
+
+    function render() {
+      if (filteredCards.length === 0) {
+        document.getElementById("status").textContent = "該当する問題がありません";
+        return;
+      }
+      const c = filteredCards[index];
+      document.getElementById("status").textContent = `${index + 1} / ${filteredCards.length} 問目`;
+      document.getElementById("totalCount").textContent = `全 ${allCards.length} 問登録`;
+      document.getElementById("tagCatA").textContent = c.cat_a || "分類なし";
+      document.getElementById("tagCatB").textContent = c.cat_b || "分類なし";
+      document.getElementById("catC").textContent = c.cat_c;
+      document.getElementById("question").textContent = `【 ${c.question} 】`;
+      document.getElementById("answer").textContent = c.answer;
+
+      const expEl = document.getElementById("explanation");
+      if (c.explanation) {
+        expEl.style.display = "block";
+        expEl.textContent = `解説：${c.explanation}`;
+      } else {
+        expEl.style.display = "none";
+      }
+
+      const qImg = document.getElementById("questionImg");
+      if (c.question_image) {
+        qImg.src = c.question_image;
+        qImg.style.display = "block";
+      } else {
+        qImg.style.display = "none";
+      }
+
+      const eImg = document.getElementById("explanationImg");
+      if (c.explanation_image) {
+        eImg.src = c.explanation_image;
+        eImg.style.display = "block";
+      } else {
+        eImg.style.display = "none";
+      }
+
+      document.getElementById("card").classList.remove("show-back");
+    }
+
+    function toggleBack() {
+      if (!filteredCards.length) return;
+      document.getElementById("card").classList.toggle("show-back");
+    }
+
+    function nextCard() {
+      if (!filteredCards.length) return;
+      index = (index + 1) % filteredCards.length;
+      render();
+    }
+
+    function prevCard() {
+      if (!filteredCards.length) return;
+      index = (index - 1 + filteredCards.length) % filteredCards.length;
+      render();
+    }
+
+    function shuffleCards() {
+      if (!filteredCards.length) return;
+      for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+      }
+      index = 0;
+      render();
+    }
+
+    function resetOrder() {
+      filteredCards.sort((a, b) => a.id - b.id);
+      index = 0;
+      render();
+    }
+
+    loadCards();
+  </script>
+</body>
+</html>
